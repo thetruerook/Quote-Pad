@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote Pad: quotes and invoices for lawn care and handyman jobs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c2620;--green:#1f3d2b;--tape:#e4f04a;--mute:#5b665f;--line:#d5dbd3;--bg:#f1f4ef;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+h1,h2,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;letter-spacing:.01em;margin:0}
+header{background:var(--green);color:#fff;padding:28px 18px 0}
+header h1{font-size:44px;line-height:1}
+header p{margin:6px 0 22px;color:#c9d6cc;max-width:36ch}
+.tape{height:16px;margin:0 -18px;background:repeating-linear-gradient(-45deg,var(--tape) 0 14px,var(--green) 14px 28px)}
+main{max-width:720px;margin:0 auto;padding:18px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+h2{font-size:24px;margin-bottom:10px}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid #b9c2b8;border-radius:6px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--tape);outline-offset:1px;border-color:var(--green)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:grid;grid-template-columns:1fr 64px 84px 40px;gap:6px;margin-bottom:6px}
+.cols{display:grid;grid-template-columns:1fr 64px 84px 40px;gap:6px;font-size:13px;color:var(--mute);font-weight:600}
+button{font:inherit;font-weight:600;border:0;border-radius:6px;padding:11px 16px;cursor:pointer}
+.x{background:#eef1ec;color:var(--mute);padding:0}
+.add{background:#eef1ec;color:var(--green);margin-top:6px}
+.go{background:var(--green);color:#fff;width:100%;font-size:18px;padding:14px}
+#sheet{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:24px 20px;margin-bottom:16px}
+#sheet .top{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid var(--green);padding-bottom:12px;margin-bottom:14px}
+#sheet .big{font-size:34px;color:var(--green);line-height:1}
+.mute{color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th{text-align:left;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);padding:6px 0}
+td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.r{text-align:right;white-space:nowrap;padding-left:8px}
+.tot{margin-left:auto;width:min(260px,100%)}
+.tot div{display:flex;justify-content:space-between;padding:3px 0}
+.tot .due{font-size:22px;font-weight:700;border-top:2px solid var(--green);margin-top:6px;padding-top:8px}
+.foot{margin-top:18px;font-size:12px;color:var(--mute)}
+@media print{
+  .no-print{display:none!important}
+  body{background:#fff}
+  main{padding:0;max-width:none}
+  #sheet{border:0;padding:0;margin:0}
+}
+</style>
+</head>
+<body>
+<header class="no-print">
+  <h1>Quote Pad</h1>
+  <p>Write a quote or invoice for a lawn or handyman job in about a minute.</p>
+  <div class="tape"></div>
+</header>
+<main>
+  <div class="no-print">
+    <section class="panel">
+      <h2>Your business</h2>
+      <label for="biz">Business name</label>
+      <input id="biz" placeholder="Green Edge Lawn Care" autocomplete="organization">
+      <label for="contact">Phone or email</label>
+      <input id="contact" placeholder="555-123-4567">
+    </section>
+
+    <section class="panel">
+      <h2>Job details</h2>
+      <div class="two">
+        <div><label for="type">Document</label>
+          <select id="type"><option>Quote</option><option>Invoice</option></select></div>
+        <div><label for="num">Number</label><input id="num" value="001"></div>
+      </div>
+      <label for="client">Customer</label>
+      <input id="client" placeholder="Customer name and address" autocomplete="off">
+      <div class="two">
+        <div><label for="date">Date</label><input id="date" type="date"></div>
+        <div><label for="tax">Sales tax %</label><input id="tax" type="number" inputmode="decimal" min="0" step="any" value="0"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Work and prices</h2>
+      <div class="cols"><span>Description</span><span>Qty</span><span>Price</span><span></span></div>
+      <div id="items"></div>
+      <button class="add" id="add" type="button">Add line</button>
+      <label for="notes">Notes</label>
+      <textarea id="notes" rows="3" placeholder="Payment due within 14 days. Cash, check, or Venmo."></textarea>
+    </section>
+
+    <button class="go" id="print" type="button">Save as PDF or print</button>
+    <p class="mute">On your phone, choose Print, then Save as PDF.</p>
+    <h2 style="margin-top:22px">Preview</h2>
+  </div>
+
+  <article id="sheet" aria-live="polite"></article>
+</main>
+
+<script>
+// Set to false to remove the footer credit (this is what a paid version would do).
+const SHOW_CREDIT = true;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = n => '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+let items = [{d:'Mow, edge, and blow off front and back lawn', q:1, p:60}];
+
+try {
+  const s = JSON.parse(localStorage.getItem('quotepad') || '{}');
+  ['biz','contact'].forEach(k => { if (s[k]) $('#'+k).value = s[k]; });
+} catch (e) {}
+$('#date').value = new Date().toISOString().slice(0,10);
+
+function rows() {
+  $('#items').innerHTML = items.map((it,i) =>
+    `<div class="row">
+      <input data-i="${i}" data-k="d" value="${esc(it.d)}" placeholder="What you did" aria-label="Description">
+      <input data-i="${i}" data-k="q" type="number" inputmode="decimal" min="0" step="any" value="${it.q}" aria-label="Quantity">
+      <input data-i="${i}" data-k="p" type="number" inputmode="decimal" min="0" step="any" value="${it.p}" aria-label="Price">
+      <button class="x" type="button" data-del="${i}" aria-label="Remove line">×</button>
+    </div>`).join('');
+}
+
+function preview() {
+  const sub = items.reduce((a,it) => a + it.q * it.p, 0);
+  const rate = parseFloat($('#tax').value) || 0;
+  const tax = sub * rate / 100;
+  const type = $('#type').value;
+  const d = $('#date').value ? new Date($('#date').value + 'T00:00').toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}) : '';
+  const lines = items.filter(it => it.d || it.p).map(it =>
+    `<tr><td>${esc(it.d)}</td><td class="r">${it.q}</td><td class="r">${money(it.p)}</td><td class="r">${money(it.q*it.p)}</td></tr>`).join('');
+  $('#sheet').innerHTML = `
+    <div class="top">
+      <div><div class="big">${esc($('#biz').value || 'Your business')}</div><div class="mute">${esc($('#contact').value)}</div></div>
+      <div style="text-align:right"><div class="big">${type}</div><div class="mute">No. ${esc($('#num').value)}<br>${d}</div></div>
+    </div>
+    <div class="mute">Prepared for</div>
+    <div style="white-space:pre-line">${esc($('#client').value || 'Customer name')}</div>
+    <table>
+      <thead><tr><th>Work</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th></tr></thead>
+      <tbody>${lines}</tbody>
+    </table>
+    <div class="tot">
+      <div><span>Subtotal</span><span>${money(sub)}</span></div>
+      ${rate ? `<div><span>Tax (${rate}%)</span><span>${money(tax)}</span></div>` : ''}
+      <div class="due"><span>${type === 'Quote' ? 'Estimated total' : 'Amount due'}</span><span>${money(sub+tax)}</span></div>
+    </div>
+    ${$('#notes').value ? `<p style="white-space:pre-line">${esc($('#notes').value)}</p>` : ''}
+    ${SHOW_CREDIT ? '<div class="foot">Made with Quote Pad</div>' : ''}`;
+}
+
+$('#items').addEventListener('input', e => {
+  const t = e.target, i = t.dataset.i;
+  if (i === undefined) return;
+  items[i][t.dataset.k] = t.dataset.k === 'd' ? t.value : (parseFloat(t.value) || 0);
+  preview();
+});
+$('#items').addEventListener('click', e => {
+  const i = e.target.dataset.del;
+  if (i === undefined) return;
+  items.splice(i,1);
+  if (!items.length) items.push({d:'', q:1, p:0});
+  rows(); preview();
+});
+$('#add').onclick = () => { items.push({d:'', q:1, p:0}); rows(); preview(); };
+['type','biz','contact','client','num','date','tax','notes'].forEach(id =>
+  $('#'+id).addEventListener('input', () => {
+    if (id === 'biz' || id === 'contact') {
+      try { localStorage.setItem('quotepad', JSON.stringify({biz:$('#biz').value, contact:$('#contact').value})); } catch (e) {}
+    }
+    preview();
+  }));
+$('#print').onclick = () => window.print();
+
+rows(); preview();
+</script>
+</body>
+</html>
